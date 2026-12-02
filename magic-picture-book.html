@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>魔法繪本：三隻小豬</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#e9b872;--paper:#fff8e7;--ink:#3b2a14;--line:#3b2a14;--sun:#ffc533;--berry:#ff6b81;--vermilion:#c8402f;
+  --sky1:#bfe6ff;--sky2:#fff3d0;--ok:#2fb36b;--gold:#f4cf6a;
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;
+  --round:"Chiron GoRound TC","Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#4a3419;--paper:#3a2d18;--ink:#fff3d0;--line:#ffe7a3;--sky1:#27446b;--sky2:#4a3b2a;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#4a3419;--paper:#3a2d18;--ink:#fff3d0;--line:#ffe7a3;--sky1:#27446b;--sky2:#4a3b2a;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100%;color:var(--ink);overflow:hidden;font-family:var(--serif);font-weight:700;
+  background:repeating-linear-gradient(95deg,rgba(0,0,0,.05) 0 3px,transparent 3px 10px),var(--desk)}
+
+/* ===== 小圖示（SVG，非 Emoji） ===== */
+.ic{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ic.f{fill:currentColor;stroke:none}
+
+/* ===== 實體繪本 ===== */
+#book{position:absolute;inset:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:grid;grid-template-columns:1fr 1fr;
+  padding:12px;border-radius:22px;background:linear-gradient(145deg,#93523a,#69361f);
+  box-shadow:0 16px 30px rgba(0,0,0,.4),inset 0 0 0 3px rgba(233,196,106,.45)}
+@media (max-aspect-ratio:1/1){#book{grid-template-columns:1fr;grid-template-rows:46% 54%}}
+.page{position:relative;min-height:0;overflow:hidden;
+  background-color:var(--paper);
+  background-image:var(--grain),radial-gradient(rgba(140,100,40,.08) 1px,transparent 1.3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(150,100,40,.16));
+  background-size:220px 220px,7px 7px,100% 100%}
+#left{border-radius:14px 0 0 14px;box-shadow:inset -28px 0 30px -18px rgba(70,35,10,.45),-4px 4px 0 #efe1bd,-8px 7px 0 #e0cda0}
+#right{border-radius:0 14px 14px 0;box-shadow:inset 28px 0 30px -18px rgba(70,35,10,.45),4px 4px 0 #efe1bd,8px 7px 0 #e0cda0;
+  display:flex;flex-direction:column;gap:8px;
+  padding:clamp(48px,6vw,62px) clamp(18px,3.6vw,44px) clamp(34px,5vw,50px)}
+@media (max-aspect-ratio:1/1){
+  #left{border-radius:14px 14px 0 0;box-shadow:inset 0 -24px 26px -18px rgba(70,35,10,.45),-4px 0 0 #efe1bd,4px 0 0 #efe1bd}
+  #right{border-radius:0 0 14px 14px;box-shadow:inset 0 24px 26px -18px rgba(70,35,10,.45),-4px 5px 0 #efe1bd,4px 5px 0 #efe1bd,0 9px 0 #e0cda0}
+}
+
+/* 左頁：畫框＋水彩紙 */
+#art{position:absolute;inset:16px;border-radius:12px;overflow:hidden;
+  border:3px dashed color-mix(in srgb,var(--line) 40%,transparent);transition:background .4s}
+#left.shown #art{border:11px solid #fffdf5;border-radius:6px;
+  background:
+    radial-gradient(ellipse at 18% 14%,rgba(255,255,255,.75),transparent 42%),
+    radial-gradient(ellipse at 85% 30%,rgba(255,236,190,.7),transparent 45%),
+    linear-gradient(var(--sky1),var(--sky2));
+  box-shadow:0 3px 12px rgba(80,50,10,.4),inset 0 0 0 2px rgba(80,50,10,.18)}
+#art::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background-image:var(--grain);background-size:220px 220px;mix-blend-mode:multiply;opacity:0;transition:opacity .4s}
+#left.shown #art::before{opacity:.55}
+#art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:4px;box-shadow:inset 0 0 40px rgba(120,70,20,.22)}
+#gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;touch-action:manipulation}
+#left.shown #gl{opacity:1}
+
+#wait{position:absolute;inset:16px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px}
+#left.shown #wait{display:none}
+#wait .waitart{width:clamp(110px,22vw,190px);height:auto;margin-bottom:4px}
+#wait p{font-size:clamp(16px,2.4vw,22px);line-height:1.5;font-weight:600}
+#want{display:inline-block;margin-top:6px;background:var(--sun);color:#3b2a14;border:3px solid var(--line);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:4px 18px;font-size:clamp(16px,2.6vw,24px)}
+
+#cam{position:absolute;right:26px;bottom:26px;width:26%;max-width:150px;min-width:84px;z-index:3;padding:5px 5px 16px;background:#fff;border-radius:4px;transform:rotate(3deg);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#cam video{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:2px;background:#000}
+#cam.ok{box-shadow:0 0 0 4px var(--ok),0 4px 10px rgba(0,0,0,.4)}
+#msg{position:absolute;left:28px;top:28px;max-width:62%;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:18px 18px 18px 4px;padding:6px 12px;font-size:16px;z-index:3;display:none}
+#to3d{position:absolute;left:28px;bottom:28px;z-index:3;display:none;font-size:16px;padding:6px 14px}
+#left.shown #to3d{display:inline-flex}
+
+/* 右頁 */
+#right::after{content:"";position:absolute;inset:9px;border:2px solid color-mix(in srgb,var(--line) 26%,transparent);border-radius:10px;pointer-events:none;filter:url(#rough)}
+#ptitle{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--round);font-size:clamp(22px,3.6vw,34px);line-height:1.2;font-weight:800;letter-spacing:.12em;text-align:center}
+.seal{display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em;background:var(--vermilion);color:#fff3d0;font-family:var(--serif);font-weight:900;font-size:.82em;letter-spacing:0;
+  border-radius:5px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px rgba(255,243,208,.55),1px 2px 0 rgba(0,0,0,.25);filter:url(#rough)}
+.divider{display:block;width:min(240px,60%);height:22px;margin:0 auto;color:var(--vermilion)}
+#ptext{flex:1;min-height:0;overflow:auto;font-size:clamp(19px,3vw,30px);line-height:1.95;letter-spacing:.05em;font-weight:600}
+#ptext::first-letter{float:left;font-size:2.7em;line-height:.9;padding:4px 8px 0 0;color:var(--vermilion);font-weight:900}
+#think{font-family:"Kaiti TC","DFKai-SB","KaiTi",var(--serif);font-size:clamp(15px,2.2vw,20px);font-weight:600;
+  background:color-mix(in srgb,var(--sun) 55%,var(--paper));transform:rotate(-1.2deg);border-radius:4px;box-shadow:2px 3px 6px rgba(80,50,10,.3);padding:10px 14px;position:relative;margin-top:4px}
+#think::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(255,255,255,.55);transform:rotate(2deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#nav{display:flex;gap:10px;align-items:center;justify-content:space-between}
+#pno{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:14px;opacity:.7;letter-spacing:.2em}
+#skip{position:absolute;top:14px;right:18px;font:inherit;font-size:13px;opacity:.55;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer}
+#shelfBtn{position:absolute;top:14px;left:18px;font-size:14px;padding:3px 12px;z-index:2}
+#right.turn{transform-origin:left center;animation:turn .6s ease-out}
+@keyframes turn{from{transform:perspective(1400px) rotateY(-80deg);filter:brightness(.8)}to{transform:perspective(1400px) rotateY(0)}}
+@media (max-aspect-ratio:1/1){#right.turn{transform-origin:center top;animation-name:turnV}@keyframes turnV{from{transform:perspective(1400px) rotateX(70deg);filter:brightness(.8)}to{transform:perspective(1400px) rotateX(0)}}}
+@media (prefers-reduced-motion:reduce){#right.turn{animation:none}}
+
+/* 按鈕：手繪感 */
+.btn{font-family:var(--round);font-weight:800;font-size:clamp(16px,2.4vw,22px);padding:6px 18px;border:3px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;
+  border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:0 3px 0 var(--line);display:inline-flex;align-items:center;justify-content:center;gap:7px;letter-spacing:.06em}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.btn.main{background:var(--sun);color:#3b2a14}
+#say{background:var(--berry);color:#fff}
+
+/* 封面與書櫃 */
+#start{position:absolute;inset:0;z-index:20;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 20px 30px;text-align:center;color:#fbe9c0;
+  background:var(--grain),radial-gradient(ellipse at 50% 30%,#a45f40,#5c2d1a 75%);background-size:220px 220px,100% 100%;
+  box-shadow:inset 0 0 0 12px #5c2d1a,inset 0 0 0 16px #e9c46a,inset 0 0 0 19px #5c2d1a}
+#start>:first-child{margin-top:auto}#start>:last-child{margin-bottom:auto}
+#start h1{font-family:var(--round);font-size:clamp(34px,9vw,56px);line-height:1.1;color:var(--gold);text-shadow:0 3px 0 #3d1c0e,0 0 18px rgba(244,207,106,.45);font-weight:800;letter-spacing:.14em}
+#start .flo{width:min(300px,70%);height:26px;color:var(--gold)}
+#start p{font-size:18px;font-weight:500;max-width:440px;line-height:1.6}
+#start label{font-size:15px;color:#fbe9c0}
+#start select{font:inherit;font-size:15px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--paper);color:var(--ink)}
+#go{font-size:15px;font-weight:600;text-align:center}
+#shelf{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;max-width:820px;margin-top:6px}
+.book{width:164px;border-radius:6px 14px 14px 6px;padding:12px 10px 10px 20px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:7px;align-items:center;
+  box-shadow:inset 9px 0 0 rgba(0,0,0,.28),0 6px 0 rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.35);background-image:var(--grain)}
+.book .win{width:100%;aspect-ratio:1;background:#fff6dc;border-radius:50% 50% 8px 8px/38% 38% 8px 8px;border:3px solid rgba(244,207,106,.9);box-shadow:inset 0 0 0 2px rgba(70,40,10,.35);overflow:hidden}
+.book .win svg{display:block;width:100%;height:100%}
+.book h3{font-family:var(--round);font-size:20px;color:#fff3c4;letter-spacing:.14em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.book small{font-size:12px;opacity:.95;font-weight:600;line-height:1.3}
+.book.soon{filter:grayscale(.65);opacity:.7}
+.book .btn{font-size:14px;padding:4px 8px;width:100%}
+
+/* 對話泡泡（碰到模型時跳出來） */
+.bub{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-100%);animation:bub 1.5s ease-out forwards;
+  background:#fffdf5;color:#3b2a14;border:3px solid #3b2a14;border-radius:255px 22px 225px 22px/22px 225px 22px 255px;padding:6px 16px;font-family:var(--round);font-weight:800;font-size:22px;letter-spacing:.08em;white-space:nowrap;box-shadow:0 3px 0 rgba(59,42,20,.35)}
+.bub::after{content:"";position:absolute;left:50%;bottom:-11px;width:14px;height:14px;background:#fffdf5;border-right:3px solid #3b2a14;border-bottom:3px solid #3b2a14;transform:translateX(-50%) rotate(45deg)}
+@keyframes bub{0%{opacity:0;transform:translate(-50%,-70%) scale(.4)}14%{opacity:1;transform:translate(-50%,-110%) scale(1.12)}26%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+
+/* 立體魔法鏡 */
+#ar{display:none;position:fixed;inset:0;z-index:25;background:#000;overflow:hidden}
+#ar.on{display:block}
+#arStage video,#arStage canvas{position:absolute;inset:0;width:100%;height:100%}
+#arStage video{object-fit:fill}
+#arHand{pointer-events:none}
+#arGl{touch-action:none}
+#arClose{position:absolute;z-index:2;left:0;right:0;margin:auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+#arHint{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 16px);left:12px;right:12px;text-align:center;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-size:18px}
+#arStat{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 70px);right:12px;display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:3px 14px;font-family:var(--round);font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#arStat i{width:12px;height:12px;border-radius:50%;background:#9a9a9a;border:2px solid var(--line);flex:none}
+#arStat.load i{background:var(--sun);animation:pulse 1s infinite}
+#arStat.on i{background:var(--ok)}
+#arStat.err i{background:#d9515b}
+@keyframes pulse{50%{opacity:.3}}
+#arTip{position:absolute;z-index:2;left:0;right:0;margin:auto;width:max-content;max-width:90%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);background:var(--sun);color:#3b2a14;border:3px solid var(--line);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:5px 18px;font-family:var(--round);font-weight:800;font-size:18px;display:none}
+
+/* 列印 */
+#printView{display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:var(--desk);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 40px}
+#printView.on{display:block}
+#pbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:16px}
+#pnote{width:100%;text-align:center;font-size:15px;font-weight:500}
+#pgrid{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.pc{background:#fff;color:#222;border:2px dashed #888;padding:.8cm;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.pc canvas{display:block;margin:0 auto;image-rendering:pixelated}
+.pc b{display:block;font-size:18px;margin-top:8px}
+@media print{html,body{height:auto;overflow:visible;background:#fff}#book,#start{display:none}#printView{display:block;position:static;background:#fff;padding:0;overflow:visible}#pbar{display:none}#pgrid{gap:.5cm}}
+</style>
+</head>
+<body>
+
+<!-- 共用 SVG：圖示與手繪濾鏡 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5c1.6 1.9 1.6 5.1 0 7M18.6 6c3 3.4 3 8.6 0 12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.200 4-10 10-.8-6-4-9.200-10-10 6-.8 9.200-4 10-10z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 6l3.600-1 3.400 14-3.600 1z"/></symbol>
+    <symbol id="i-flo" viewBox="0 0 240 26"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 13C34 0 58 26 100 13"/><path d="M140 13c42 13 66-13 92 0"/><path d="M52 8c4-6 10-5 11 0M188 18c-4 6-10 5-11 0"/></g><path fill="currentColor" d="M120 3l8 10-8 10-8-10z"/><circle cx="100" cy="13" r="2.500" fill="currentColor"/><circle cx="140" cy="13" r="2.500" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div id="book">
+  <section id="left" class="page">
+    <div id="art"><canvas id="gl"></canvas></div>
+    <div id="wait">
+      <svg class="waitart" viewBox="0 0 140 110" aria-hidden="true">
+        <g transform="rotate(-7 55 55)">
+          <rect x="14" y="12" width="82" height="82" rx="6" fill="#fff" stroke="#3b2a14" stroke-width="3"/>
+          <g fill="#3b2a14">
+            <rect x="26" y="24" width="58" height="58"/>
+          </g>
+          <g fill="#fff">
+            <rect x="34" y="32" width="12" height="12"/><rect x="58" y="32" width="12" height="12"/>
+            <rect x="46" y="44" width="12" height="12"/><rect x="34" y="56" width="12" height="12"/>
+            <rect x="58" y="56" width="24" height="12"/><rect x="46" y="68" width="12" height="8"/>
+          </g>
+        </g>
+        <circle cx="92" cy="62" r="24" fill="rgba(255,255,255,.55)" stroke="#3b2a14" stroke-width="5"/>
+        <path d="M110 80l20 20" stroke="#3b2a14" stroke-width="9" stroke-linecap="round"/>
+        <path d="M78 52c4-6 10-8 16-7" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <p>這一頁的圖畫躲起來了！<br>把魔法卡放到鏡頭前找找看</p>
+      <div id="want"></div>
+    </div>
+    <div id="msg"></div>
+    <button id="to3d" class="btn main"><svg class="ic f"><use href="#i-star"/></svg>變出立體</button>
+    <div id="cam"><video id="video" autoplay playsinline muted></video></div>
+  </section>
+  <section id="right" class="page">
+    <div id="pno"></div>
+    <button id="shelfBtn" class="btn"><svg class="ic"><use href="#i-shelf"/></svg>換一本書</button>
+    <h2 id="ptitle"></h2>
+    <svg class="divider" aria-hidden="true"><use href="#i-flo"/></svg>
+    <p id="ptext"></p>
+    <div id="think"></div>
+    <div id="nav">
+      <button class="btn" id="prev"><svg class="ic"><use href="#i-prev"/></svg>上一頁</button>
+      <button class="btn" id="say" aria-label="朗讀"><svg class="ic"><use href="#i-sound"/></svg>聽故事</button>
+      <button class="btn main" id="next"><span id="nextT">下一頁</span><svg class="ic"><use href="#i-next"/></svg></button>
+    </div>
+    <button id="skip">老師示範：直接顯示圖畫</button>
+  </section>
+</div>
+
+<div id="start">
+  <svg class="flo" aria-hidden="true"><use href="#i-flo"/></svg>
+  <h1>魔法繪本書櫃</h1>
+  <svg class="flo" aria-hidden="true"><use href="#i-flo"/></svg>
+  <p>選一本書，讀右頁的故事，再用魔法卡掃一掃，左頁的圖畫就會跳出來喔！</p>
+  <label>卡片邊長
+    <select id="size"><option value="0.05">5 公分</option><option value="0.08" selected>8 公分</option><option value="0.1">10 公分</option><option value="0.15">15 公分</option></select>
+  </label>
+  <div id="shelf"></div>
+  <div id="go">魔法準備中…</div>
+</div>
+
+<div id="ar">
+  <div id="arStage"><video id="arVideo" autoplay playsinline muted></video><canvas id="arGl"></canvas><canvas id="arHand"></canvas></div>
+  <div id="arHint">把這一頁的魔法卡放在鏡頭前，立體的畫面就會站在卡片上！</div>
+  <div id="arStat" class="load"><i></i><span>手指：載入中</span></div>
+  <div id="arTip"></div>
+  <button class="btn main" id="arClose"><svg class="ic"><use href="#i-book"/></svg>回到繪本</button>
+</div>
+
+<div id="printView">
+  <div id="pbar">
+    <button class="btn" id="pDo"><svg class="ic"><use href="#i-print"/></svg>列印</button>
+    <button class="btn" id="pBack">回到首頁</button>
+    <div id="pnote">請用白色紙張、100% 比例列印，並保留卡片四周的白邊。每頁故事一張卡，印好後貼在對應頁碼旁。</div>
+  </div>
+  <div id="pgrid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js" onerror="window.__cvErr=1"></script>
+<script>
+/* ===== 故事內容：第 N 頁 ↔ ArUco ID N-1 ===== */
+const NUM=['一','二','三','四','五','六','七','八','九','十'];
+const PIG_PAGES=[
+ {title:'離開家囉', text:'豬媽媽說：「孩子們，你們長大了，去蓋自己的房子吧！」三隻小豬揮揮手，開心地出發了。', think:'想一想：三隻小豬要去做什麼？', scene:()=>sWalk()},
+ {title:'買稻草', text:'小豬們在路上走著，看到有一個人拉著一車的稻草。豬大哥看到便對那個人說：「先生，請把稻草賣給我。」', think:'想一想：豬大哥想買什麼？稻草是什麼顏色？', scene:()=>sStraw()},
+ {title:'稻草屋', text:'豬大哥用稻草，很快就蓋好了一間稻草屋。「好簡單啊！」他開心地說。', think:'想一想：稻草屋是用什麼蓋的？', scene:()=>sHouse('straw',0xffb3c1)},
+ {title:'木頭屋', text:'豬二哥向伐木工人買了木頭，蓋了一間木頭屋。木頭屋比稻草屋更結實。', think:'想一想：木頭屋和稻草屋哪裡不一樣？', scene:()=>sWood()},
+ {title:'大野狼來了', text:'大野狼來了！他說：「小豬小豬，讓我進去！」「不行不行！」大野狼深吸一口氣，呼——呼——，稻草屋被吹倒了！', think:'我們一起深呼吸，大力吹：呼～～！', scene:()=>sWolf('straw')},
+ {title:'快跑！', text:'大野狼又把木頭屋吹倒了。豬大哥和豬二哥趕快跑，跑到豬小弟的磚頭屋裡。', think:'想一想：兩隻小豬要跑去哪裡？', scene:()=>sWolf('wood')},
+ {title:'磚頭屋', text:'大野狼用力吹，怎麼吹都吹不倒磚頭屋。三隻小豬都平安了，大家一起笑了！', think:'想一想：為什麼磚頭屋吹不倒？', scene:()=>sBrick()}
+];
+let PAGES=PIG_PAGES;
+
+/* ===== 狀態 ===== */
+let cvReady=false,detector=null,dictionary=null,running=false;
+let renderer,scene,cam3,stageG,gnd;
+let page=0,hits=0,popT=0,lastDet=0,msgUntil=0,markerLength=0.08;
+const scanned=new Set(), $=id=>document.getElementById(id);
+
+/* ===== OpenCV 初始化 ===== */
+function waitForOpenCV(){
+  return new Promise((resolve,reject)=>{
+    const t0=Date.now();let lastErr=null;
+    const check=()=>{
+      let c=window.cv;if(window.__cvErr)return reject(new Error('OpenCV.js 檔案下載失敗，請檢查網路'));
+      if(c&&typeof c.then==='function'&&!c.Mat){c.then(m=>{try{delete m.then}catch(_){}window.cv=m})}
+      if(c&&c.Mat&&(c.getPredefinedDictionary||c.aruco_getPredefinedDictionary)){
+        try{
+          const en=c.DICT_5X5_100??(c.aruco_PredefinedDictionaryType&&c.aruco_PredefinedDictionaryType.DICT_5X5_100);
+          if(en==null)throw new Error('找不到 DICT_5X5_100');
+          dictionary=(c.getPredefinedDictionary||c.aruco_getPredefinedDictionary)(en);
+          let dp=null;try{dp=c.aruco_DetectorParameters?new c.aruco_DetectorParameters():(c.DetectorParameters?new c.DetectorParameters():null)}catch(_){}
+          let rp=null;try{rp=c.aruco_RefineParameters?new c.aruco_RefineParameters(10,3,true):(c.RefineParameters?new c.RefineParameters(10,3,true):null)}catch(_){}
+          let ok=false;
+          for(const C of [c.aruco_ArucoDetector,c.ArucoDetector].filter(Boolean)){
+            if(ok)break;
+            const tries=[];
+            if(dp&&rp)tries.push(()=>new C(dictionary,dp,rp));
+            if(dp)tries.push(()=>new C(dictionary,dp));
+            tries.push(()=>new C(dictionary));
+            for(const mk of tries){try{detector=mk();ok=true;break}catch(e){}}
+          }
+          if(!ok&&typeof c.detectMarkers!=='function')throw new Error('無法建立 ArucoDetector');
+          cvReady=true;resolve();return;
+        }catch(e){lastErr=e;if(Date.now()-t0>25000)return reject(e)}
+      }
+      if(Date.now()-t0>30000)return reject(new Error('載入逾時：'+(lastErr?lastErr.message:'OpenCV.js 沒有載入（網路慢或被擋住）')));
+      $('go').textContent='魔法準備中… '+Math.floor((Date.now()-t0)/1000)+' 秒';
+      setTimeout(check,80);
+    };check();
+  });
+}
+function detectIds(gray){
+  const c=window.cv,corners=new c.MatVector(),ids=new c.Mat();
+  try{
+    if(detector&&typeof detector.detectMarkers==='function')detector.detectMarkers(gray,corners,ids);
+    else c.detectMarkers(gray,dictionary,corners,ids);
+    return Array.from(ids.data32S||[]);
+  }finally{corners.delete();ids.delete()}
+}
+
+/* ===== MediaPipe 手指偵測（第一次開書時才在背景載入） ===== */
+const MP_VER='0.10.14';
+const MP_BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER;
+const MP_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+let handLM=null,handState='idle';   // idle | loading | ready | error
+async function loadHands(){
+  if(handState!=='idle')return;handState='loading';
+  try{
+    const V=await import(MP_BASE+'/vision_bundle.mjs');
+    const fs=await V.FilesetResolver.forVisionTasks(MP_BASE+'/wasm');
+    const mk=d=>V.HandLandmarker.createFromOptions(fs,{
+      baseOptions:{modelAssetPath:MP_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,
+      minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+    try{handLM=await mk('GPU')}catch(e){console.warn('GPU 不可用，改用 CPU',e);handLM=await mk('CPU')}
+    handState='ready';
+  }catch(e){handState='error';console.warn('MediaPipe 載入失敗',e)}
+}
+
+/* ===== 3D 小模型（1 單位 ≈ 一間房子寬度的 2 倍）；userData.kind 標記可被碰觸的角色 ===== */
+const TONE=(()=>{const t=new THREE.DataTexture(new Uint8Array([110,175,230,255]),4,1,THREE.LuminanceFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const INK=new THREE.MeshBasicMaterial({color:0x4a3320,side:THREE.BackSide});
+const mesh=(g,c,x=0,y=0,z=0,ol=true)=>{const m=new THREE.Mesh(g,new THREE.MeshToonMaterial({color:c,gradientMap:TONE}));if(ol){const o=new THREE.Mesh(g,INK);o.scale.setScalar(1.08);m.add(o)}m.position.set(x,y,z);return m};
+const S=r=>new THREE.SphereGeometry(r,24,18);
+const kind=(g,k)=>{g.userData.kind=k;return g};
+function buildPig(c=0xffb3c1){
+  const g=new THREE.Group(),d=0xff8fa3;
+  const b=mesh(S(.22),c,0,.22,0);b.scale.set(1.25,1,1);g.add(b);
+  g.add(mesh(S(.16),c,.26,.3,0));
+  const sn=mesh(new THREE.CylinderGeometry(.06,.06,.06,16),d,.41,.28,0);sn.rotation.z=Math.PI/2;g.add(sn);
+  g.add(mesh(S(.02),0x222222,.35,.37,.08));g.add(mesh(S(.02),0x222222,.35,.37,-.08));
+  g.add(mesh(new THREE.ConeGeometry(.05,.1,8),d,.22,.47,.09));g.add(mesh(new THREE.ConeGeometry(.05,.1,8),d,.22,.47,-.09));
+  [[.1,.07],[.1,-.07],[-.12,.07],[-.12,-.07]].forEach(([x,z])=>g.add(mesh(new THREE.CylinderGeometry(.035,.035,.1,8),d,x,.05,z)));
+  return kind(g,'pig');
+}
+function buildWolf(){
+  const g=new THREE.Group(),c=0x8a8f98;
+  const b=mesh(S(.24),c,0,.26,0);b.scale.set(1.2,1.1,1);g.add(b);
+  g.add(mesh(S(.17),c,.27,.52,0));
+  const sn=mesh(new THREE.ConeGeometry(.07,.2,10),0x6b6f77,.47,.5,0);sn.rotation.z=-Math.PI/2;g.add(sn);
+  g.add(mesh(new THREE.ConeGeometry(.06,.14,8),c,.22,.7,.09));g.add(mesh(new THREE.ConeGeometry(.06,.14,8),c,.22,.7,-.09));
+  g.add(mesh(S(.02),0x111111,.38,.58,.08));g.add(mesh(S(.02),0x111111,.38,.58,-.08));
+  const t=mesh(S(.1),c,-.34,.3,0);t.scale.set(1.8,.7,.7);g.add(t);
+  return kind(g,'wolf');
+}
+const HOUSE={straw:[0xe6c35c,0xc9a227,0x8a6d1b],wood:[0x9a6a3a,0xb5412f,0x5b3a1c],brick:[0xc8553d,0x5a5a5a,0x4a2a1a]};
+function buildHouse(k){
+  const [b,r,d]=HOUSE[k],g=new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(.5,.4,.5),b,0,.2,0));
+  const ro=mesh(new THREE.ConeGeometry(.42,.3,4),r,0,.55,0);ro.rotation.y=Math.PI/4;g.add(ro);
+  g.add(mesh(new THREE.BoxGeometry(.12,.22,.02),d,0,.11,.26));
+  return kind(g,'house_'+k);
+}
+function buildMan(){
+  const g=new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(.12,.15,.42,16),0x3b82c4,0,.3,0));
+  g.add(mesh(S(.11),0xf2c9a0,0,.65,0));
+  g.add(mesh(new THREE.CylinderGeometry(.2,.2,.02,20),0xe6c35c,0,.73,0));
+  g.add(mesh(new THREE.CylinderGeometry(.09,.1,.09,16),0xe6c35c,0,.78,0));
+  [-.07,.07].forEach(z=>g.add(mesh(new THREE.CylinderGeometry(.04,.04,.1,8),0x444444,0,.04,z)));
+  return kind(g,'man');
+}
+function buildCart(load){
+  const g=new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(.6,.08,.4),0x7a4e2a,0,.2,0));
+  [-.23,.23].forEach(z=>{const w=mesh(new THREE.CylinderGeometry(.12,.12,.04,16),0x4a2f18,0,.12,z);w.rotation.x=Math.PI/2;g.add(w)});
+  const h=mesh(new THREE.BoxGeometry(.35,.03,.03),0x7a4e2a,-.45,.2,0);g.add(h);
+  if(load==='straw'){[[-.15,0],[.12,.08],[.05,-.1],[0,0]].forEach(([x,z],i)=>{const s=mesh(S(.2),0xf0cf5d,x,.34+(i===3?.14:0),z);s.scale.set(1.3,.65,1);g.add(s)})}
+  return kind(g,'cart');
+}
+function logs(x,z){const g=new THREE.Group();[[0,.05,0],[0,.05,.1],[0,.05,-.1],[0,.14,.05],[0,.14,-.05]].forEach(([a,y,b])=>{const l=mesh(new THREE.CylinderGeometry(.045,.045,.4,10),0x8a5a2b,0,y,b);l.rotation.z=Math.PI/2;g.add(l)});g.position.set(x,0,z);return kind(g,'logs')}
+function clouds(x,y,z){const g=new THREE.Group();[0,1,2].forEach(i=>{const m=mesh(S(.05+i*.025),0xffffff,x+i*.1,y+i*.05,z,false);m.material.transparent=true;m.material.opacity=.85;g.add(m)});return kind(g,'cloud')}
+function bits(){const g=new THREE.Group();[[.0,.04,.4,.3],[.55,.06,.3,-.5],[.7,.03,-.1,.8],[.3,.05,.55,-.2]].forEach(([x,y,z,r])=>{const s=mesh(new THREE.BoxGeometry(.1,.02,.02),0xe6c35c,x,y,z);s.rotation.y=r;g.add(s)});return g}
+function pigAt(x,z,s,ry=0,c){const p=buildPig(c);p.position.set(x,0,z);p.scale.setScalar(s);p.rotation.y=ry;return p}
+function at(o,x,y,z,s=1,rz=0){o.position.set(x,y,z);o.scale.setScalar(s);o.rotation.z=rz;return o}
+
+function sWalk(){const g=new THREE.Group();g.add(pigAt(-.6,.1,.7,0,0xffb3c1),pigAt(0,.15,.7,0,0xffc2cd),pigAt(.6,.1,.7,0,0xffa8b8));return g}
+function sStraw(){const g=new THREE.Group();g.add(pigAt(-.62,.1,.8),at(buildMan(),0,0,0),at(buildCart('straw'),.55,0,0));return g}
+function sHouse(k,c){const g=new THREE.Group();g.add(at(buildHouse(k),.25,0,0,1.15),pigAt(-.55,.15,.8,0,c));return g}
+function sWood(){const g=new THREE.Group();g.add(at(buildHouse('wood'),.3,0,0,1.15),pigAt(-.55,.15,.8,0,0xffc2cd),logs(-.1,.5));return g}
+function sWolf(k){
+  const g=new THREE.Group();
+  g.add(at(buildWolf(),-.65,0,.1,.9),clouds(-.15,.55,.1),at(buildHouse(k),.4,0,0,1.1,.5),bits());
+  if(k==='wood')g.add(pigAt(.0,.55,.5,-.3),pigAt(.3,.6,.5,-.3,0xffc2cd));
+  return g;
+}
+function sBrick(){const g=new THREE.Group();g.add(at(buildHouse('brick'),.1,0,-.1,1.2),pigAt(-.5,.5,.5),pigAt(-.1,.55,.5,0,0xffc2cd),pigAt(.3,.5,.5,0,0xffa8b8),at(buildWolf(),-.85,0,-.1,.6),clouds(-.55,.4,-.1));return g}
+
+/* ===== 繪本背景：草地、山丘、太陽、雲、樹、小花 ===== */
+function buildBackdrop(){
+  const g=new THREE.Group();
+  const ground=mesh(new THREE.CircleGeometry(7,48),0xa6d96a,0,0,0,false);ground.rotation.x=-Math.PI/2;g.add(ground);
+  const ring=mesh(new THREE.CircleGeometry(1.35,40),0x8fcb5a,0,.004,0,false);ring.rotation.x=-Math.PI/2;g.add(ring);
+  [[-1.6,-.25,-2.6,0x86c96d,2.4],[1.8,-.3,-3,0x6fb55e,2.8],[.1,-.45,-3.6,0x9ad37a,3]].forEach(([x,y,z,c,s])=>{const h=mesh(S(1),c,x,y,z,false);h.scale.set(s,.9,1.2);g.add(h)});
+  g.add(mesh(S(.38),0xffd23f,1.7,2.1,-3.5,false));
+  [[-1.5,1.9,-3.2],[.3,2.3,-3.6]].forEach(([x,y,z])=>{const c=clouds(0,0,0);c.scale.setScalar(2.5);c.position.set(x,y,z);g.add(c)});
+  [[-1.15,-.7],[1.2,-.95]].forEach(([x,z])=>{const t=new THREE.Group();t.add(mesh(new THREE.CylinderGeometry(.05,.06,.3,8),0x7a4e2a,0,.15,0),mesh(new THREE.ConeGeometry(.28,.45,10),0x3f9e55,0,.5,0),mesh(new THREE.ConeGeometry(.22,.38,10),0x4cb064,0,.78,0));t.position.set(x,0,z);g.add(t)});
+  [[-.9,.6,0xff6b81],[-.7,.75,0xffd23f],[.9,.7,0xff9ecf],[1.05,.5,0xffffff],[.2,.9,0xff6b81],[-.3,.85,0xffd23f]].forEach(([x,z,c])=>g.add(mesh(S(.035),c,x,.04,z,false)));
+  scene.add(g);
+}
+/* 立體魔法鏡的小舞台：像立體書一樣的紙雕草地 */
+function buildArBase(){
+  const g=new THREE.Group();
+  const d1=mesh(new THREE.CylinderGeometry(1.55,1.6,.06,48),0x8fcb5a,0,-.03,0);g.add(d1);
+  const d2=mesh(new THREE.CylinderGeometry(1.3,1.3,.03,48),0xa6d96a,0,.01,0);g.add(d2);
+  [[-1.15,-.7],[1.2,-.8]].forEach(([x,z])=>{const t=new THREE.Group();t.add(mesh(new THREE.CylinderGeometry(.05,.06,.3,8),0x7a4e2a,0,.15,0),mesh(new THREE.ConeGeometry(.28,.45,10),0x3f9e55,0,.5,0),mesh(new THREE.ConeGeometry(.22,.38,10),0x4cb064,0,.78,0));t.position.set(x,0,z);g.add(t)});
+  [[-.9,.85,0xff6b81],[-.7,.95,0xffd23f],[.95,.8,0xff9ecf],[1.1,.55,0xffffff],[.2,1.0,0xff6b81],[-.3,.98,0xffd23f],[.6,.95,0xffd23f]].forEach(([x,z,c])=>g.add(mesh(S(.04),c,x,.05,z,false)));
+  return g;
+}
+
+/* ===== Three.js：左頁圖畫 ===== */
+function initThree(){
+  renderer=new THREE.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
+  scene=new THREE.Scene();
+  cam3=new THREE.PerspectiveCamera(38,1.3,.1,50);
+  scene.add(new THREE.AmbientLight(0xffffff,.85));
+  const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(1.5,3,2.5);scene.add(d);
+  buildBackdrop();
+  stageG=new THREE.Group();scene.add(stageG);
+  new ResizeObserver(fit).observe($('art'));fit();
+  $('gl').addEventListener('pointerdown',e=>tapPoke(e,$('gl'),cam3,stageG));
+}
+function fit(){
+  const el=$('art'),w=el.clientWidth||300,h=el.clientHeight||300;
+  renderer.setSize(w,h,false);cam3.aspect=w/h;
+  const t=Math.tan(cam3.fov*Math.PI/360);
+  const dist=Math.max(1.35/(t*cam3.aspect),1.0/t);   // 寬 2.7、高 2.0 都要看得到
+  cam3.position.set(0,.95,dist);cam3.lookAt(0,.3,0);cam3.updateProjectionMatrix();
+}
+function showScene(i){
+  while(stageG.children.length)stageG.remove(stageG.children[0]);
+  anims.clear();
+  stageG.add(PAGES[i].scene());popT=0;$('left').classList.add('shown');
+}
+
+/* ===== 互動：碰到角色會動、會叫、會說話、冒星星 ===== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f0,f1,dur,type='sine',vol=.16,delay=0,vib=0){
+  const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,20),t+dur);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=f0*.05;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur)}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02);
+}
+function noise(dur,vol=.18,f=1200,q=.8,sweep=0,delay=0){
+  const a=ac();if(!a)return;const t=a.currentTime+delay,n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f,t);if(sweep)fl.frequency.linearRampToValueAtTime(sweep,t+dur);fl.Q.value=q;
+  const g=a.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(t);
+}
+const SND={
+  oink:()=>{tone(300,170,.16,'sawtooth',.12,0,22);tone(280,150,.2,'sawtooth',.12,.17,22)},
+  howl:()=>{tone(260,520,.45,'sine',.18,0,5);tone(520,300,.5,'sine',.18,.42,5)},
+  rustle:()=>{noise(.5,.28,2400,.6,3600)},
+  knock:()=>{tone(190,90,.12,'triangle',.3);noise(.06,.2,900,1.2);tone(190,90,.12,'triangle',.3,.16);noise(.06,.2,900,1.2,0,.16)},
+  thud:()=>{tone(120,55,.22,'triangle',.4);noise(.08,.2,500,1)},
+  hello:()=>{tone(523,523,.14,'triangle',.18);tone(659,659,.2,'triangle',.18,.15)},
+  creak:()=>{tone(110,80,.35,'square',.07,0,9)},
+  wind:()=>{noise(.8,.3,500,.5,1800)},
+  thump:()=>{tone(160,80,.15,'triangle',.25)}
+};
+const REACT={
+  pig:{say:['哼哼！','嚕嚕嚕～','好癢喔！','你好呀！'],snd:'oink',fx:'hop',cols:[0xff8fa3,0xffd23f,0xffffff]},
+  wolf:{say:['嗷嗚！','不要戳我啦！','呼——！'],snd:'howl',fx:'shake',cols:[0xb9bec8,0xffffff,0xffd23f]},
+  house_straw:{say:['沙沙沙…','不要吹我！'],snd:'rustle',fx:'wobbleBig',cols:[0xf0cf5d,0xe6c35c,0xffffff]},
+  house_wood:{say:['叩叩叩！','木頭好結實！'],snd:'knock',fx:'wobble',cols:[0xb5834a,0xffd23f,0xffffff]},
+  house_brick:{say:['咚咚！','磚頭屋好堅固！'],snd:'thud',fx:'tiny',cols:[0xc8553d,0xffd23f,0xffffff]},
+  man:{say:['你好！','要買稻草嗎？','歡迎光臨！'],snd:'hello',fx:'hop',cols:[0x3b82c4,0xffd23f,0xffffff]},
+  cart:{say:['嘎吱嘎吱～','稻草軟綿綿！'],snd:'creak',fx:'wobble',cols:[0xf0cf5d,0xffffff,0xff6b81]},
+  logs:{say:['骨碌碌～','木頭滾來滾去！'],snd:'thump',fx:'roll',cols:[0x8a5a2b,0xffd23f,0xffffff]},
+  cloud:{say:['呼～～','好大的風！'],snd:'wind',fx:'puff',cols:[0xffffff,0xbfe6ff,0xffd23f]}
+};
+const anims=new Map(), fx=[];
+const ray=new THREE.Raycaster();
+function startAnim(e,type,now){
+  const b={p:e.position.clone(),s:e.scale.clone(),r:e.rotation.clone()};
+  anims.set(e,{type,b,t0:now,dur:type==='roll'?900:type==='puff'?700:600});
+}
+function stepAnims(now){
+  anims.forEach((a,e)=>{
+    const t=(now-a.t0)/a.dur,b=a.b;
+    if(t>=1||!e.parent){e.position.copy(b.p);e.scale.copy(b.s);e.rotation.copy(b.r);anims.delete(e);return}
+    const dec=1-t;
+    e.position.copy(b.p);e.scale.copy(b.s);e.rotation.copy(b.r);
+    switch(a.type){
+      case 'hop':e.position.y+=Math.sin(Math.PI*Math.min(t*1.6,1))*.28*(b.s.x>.6?1:1.3);e.scale.y=b.s.y*(1+.16*Math.sin(t*Math.PI*4)*dec);e.rotation.y+=Math.sin(Math.PI*t)*.9;break;
+      case 'shake':e.position.x+=Math.sin(t*34)*dec*.07;e.rotation.z+=Math.sin(t*34)*dec*.1;break;
+      case 'wobbleBig':e.rotation.z+=Math.sin(t*30)*dec*.2;e.position.x+=Math.sin(t*30)*dec*.03;break;
+      case 'wobble':e.rotation.z+=Math.sin(t*28)*dec*.07;break;
+      case 'tiny':e.scale.multiplyScalar(1+Math.sin(t*Math.PI*3)*dec*.03);break;
+      case 'roll':e.rotation.y+=t*Math.PI*2;e.position.y+=Math.sin(Math.PI*t)*.1;break;
+      case 'puff':e.scale.multiplyScalar(1+Math.sin(Math.PI*t)*.4);e.position.y+=Math.sin(Math.PI*t)*.08;break;
+    }
+  });
+}
+function sparkle(parent,pos,cols,n=11){
+  const now=performance.now();
+  for(let i=0;i<n;i++){
+    const m=new THREE.Mesh(new THREE.OctahedronGeometry(.03+Math.random()*.035),new THREE.MeshBasicMaterial({color:cols[i%cols.length],transparent:true}));
+    m.position.copy(pos);const a=Math.random()*6.283,b=.25+Math.random()*.9;
+    fx.push({m,parent,v:new THREE.Vector3(Math.cos(a)*b*.8,.7+Math.random()*.9,Math.sin(a)*b*.8),t0:now,life:650+Math.random()*450});parent.add(m);
+  }
+}
+function stepFx(now){
+  for(let i=fx.length-1;i>=0;i--){
+    const f=fx[i],k=(now-f.t0)/f.life;
+    if(k>=1||!f.m.parent){if(f.m.parent)f.parent.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();fx.splice(i,1);continue}
+    f.m.position.addScaledVector(f.v,.016);f.v.y-=.035;f.m.rotation.x+=.2;f.m.rotation.y+=.15;
+    f.m.material.opacity=1-k*k;f.m.scale.setScalar(1-k*.4);
+  }
+}
+function bubbleAt(x,y,text){
+  const d=document.createElement('div');d.className='bub';d.textContent=text;d.style.left=x+'px';d.style.top=y+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1600);
+}
+/* 打到模型 → 找到最近的「角色」→ 播放反應。回傳是否成功觸發 */
+function poke(hit,cam,canvas,parent,now){
+  let e=hit.object;while(e&&!(e.userData&&e.userData.kind))e=e.parent;
+  if(!e||anims.has(e))return false;
+  const R=REACT[e.userData.kind];if(!R)return false;
+  startAnim(e,R.fx,now);
+  try{SND[R.snd]()}catch(_){}
+  const lp=parent.worldToLocal(hit.point.clone());sparkle(parent,lp,R.cols);
+  const r=canvas.getBoundingClientRect(),p=hit.point.clone().project(cam);
+  bubbleAt(r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height-26,R.say[Math.floor(Math.random()*R.say.length)]);
+  return true;
+}
+/* 滑鼠／手指直接點螢幕也可以（沒有鏡頭手勢時的備案） */
+function tapPoke(ev,canvas,cam,root){
+  const r=canvas.getBoundingClientRect();
+  const ndc=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height*2-1));
+  root.updateMatrixWorld(true);ray.setFromCamera(ndc,cam);
+  const h=ray.intersectObject(root,true);
+  if(h.length)poke(h[0],cam,canvas,root.parent&&root.parent.isScene?root:root,performance.now());
+}
+
+/* ===== 翻頁與介面 ===== */
+function render(){
+  const P=PAGES[page],done=scanned.has(page),last=page===PAGES.length-1;
+  $('pno').textContent=`— ${page+1} —`;
+  $('ptitle').innerHTML=`<span class="seal">${NUM[page]||page+1}</span><span>${P.title}</span>`;
+  $('ptext').textContent=P.text;
+  $('think').textContent=P.think;
+  $('want').textContent=`請找「第 ${page+1} 頁」的魔法卡`;
+  $('prev').disabled=page===0;
+  $('nextT').textContent=last?'再讀一次':'下一頁';
+  $('next').disabled=!done;
+  $('skip').style.display=done?'none':'';
+  $('cam').classList.toggle('ok',done);
+  $('msg').style.display='none';
+  if(done)showScene(page);else $('left').classList.remove('shown');
+}
+function goPage(i){page=i;hits=0;const r=$('right');r.classList.remove('turn');void r.offsetWidth;r.classList.add('turn');if('speechSynthesis' in window)speechSynthesis.cancel();render()}
+$('prev').onclick=()=>goPage(page-1);
+$('next').onclick=()=>{if(page===PAGES.length-1){scanned.clear();goPage(0)}else goPage(page+1)};
+$('skip').onclick=()=>{scanned.add(page);render()};
+function speak(){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(PAGES[page].text.replace(/[「」]/g,''));u.lang='zh-TW';u.rate=.85;u.pitch=1.15;speechSynthesis.speak(u);
+}
+$('say').onclick=speak;
+function success(){scanned.add(page);render();speak()}
+function say(t){const m=$('msg');m.textContent=t;m.style.display='block';msgUntil=performance.now()+2200}
+
+/* ===== 鏡頭與主迴圈 ===== */
+const work=document.createElement('canvas');
+async function startCamera(){
+  if(running)return;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=$('video');v.srcObject=s;await v.play();
+  }catch(e){alert('打不開鏡頭，請請大人幫忙允許使用相機。\n（也可以用「老師示範」按鈕直接看圖畫。）')}
+  running=true;if(!loopOn){loopOn=true;requestAnimationFrame(loop)}
+}
+function loop(now){
+  if(!running)return;
+  const v=$('video');
+  if(inBook&&!arOn&&v.videoWidth&&now-lastDet>120&&!scanned.has(page)){
+    lastDet=now;
+    const dw=Math.min(v.videoWidth,640),dh=Math.round(v.videoHeight*dw/v.videoWidth);
+    work.width=dw;work.height=dh;work.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,dw,dh);
+    let src=null,gray=null;
+    try{
+      src=cv.imread(work);gray=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+      const ids=detectIds(gray);
+      if(ids.includes(page)){hits++;$('cam').classList.add('ok');if(hits>=3)success()}
+      else{hits=0;$('cam').classList.remove('ok');const o=ids.find(i=>i<PAGES.length);if(o!==undefined)say(`這是第 ${o+1} 頁的卡片，再找找第 ${page+1} 頁的喔！`)}
+    }catch(e){console.warn(e)}
+    finally{if(gray)gray.delete();if(src)src.delete()}
+  }
+  if(msgUntil&&now>msgUntil){$('msg').style.display='none';msgUntil=0}
+  if($('left').classList.contains('shown')){
+    popT+=.016;const k=Math.min(popT/.7,1),e=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+    stageG.scale.setScalar(Math.max(e,.001));stageG.position.y=k>=1?Math.abs(Math.sin(now/450))*.05:0;
+    stageG.rotation.y=Math.sin(now/1400)*.25;
+  }
+  if(!arOn){stepAnims(now);stepFx(now);renderer.render(scene,cam3)}
+  requestAnimationFrame(loop);
+}
+
+/* ===== 列印魔法卡 ===== */
+function makeMarker(id){
+  const c=window.cv,img=new c.Mat(),px=420;
+  try{
+    if(typeof c.generateImageMarker==='function')c.generateImageMarker(dictionary,id,px,img,1);
+    else if(typeof c.aruco_generateImageMarker==='function')c.aruco_generateImageMarker(dictionary,id,px,img,1);
+    else if(dictionary&&typeof dictionary.generateImageMarker==='function')dictionary.generateImageMarker(id,px,img,1);
+    else throw new Error('此版本 OpenCV.js 不支援產生標記');
+    const cvs=document.createElement('canvas');c.imshow(cvs,img);return cvs;
+  }finally{img.delete()}
+}
+function openPrint(){
+  const cm=Math.round(parseFloat($('size').value)*100),grid=$('pgrid');grid.innerHTML='';
+  try{
+    PAGES.forEach((P,i)=>{
+      const cvs=makeMarker(i);cvs.style.width=cm+'cm';cvs.style.height=cm+'cm';
+      const d=document.createElement('div');d.className='pc';d.appendChild(cvs);
+      const b=document.createElement('b');b.textContent=`第 ${i+1} 頁　${P.title}`;d.appendChild(b);grid.appendChild(d);
+    });
+  }catch(e){alert('產生卡片失敗：'+e.message);return}
+  $('printView').classList.add('on');
+}
+$('pBack').onclick=()=>$('printView').classList.remove('on');
+$('pDo').onclick=()=>{try{window.print()}catch(e){alert('請用瀏覽器選單的「列印」。')}};
+
+/* ===== 書櫃（之後要加新書，在 BOOKS 多加一筆即可；art 是封面插畫 SVG）===== */
+let inBook=false,loopOn=false;
+const ST='stroke="#4a3320" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const ART={
+  pig:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffe9c7"/><ellipse cx="50" cy="96" rx="46" ry="14" fill="#a6d96a"/>
+    <path d="M25 42 20 16l24 14z" fill="#ff8fa3" ${ST}/><path d="M75 42 80 16 56 30z" fill="#ff8fa3" ${ST}/>
+    <ellipse cx="50" cy="58" rx="30" ry="27" fill="#ffb3c1" ${ST}/>
+    <ellipse cx="50" cy="66" rx="13" ry="10" fill="#ff8fa3" ${ST}/><ellipse cx="45" cy="66" rx="2.2" ry="3.4" fill="#7a2e3d"/><ellipse cx="55" cy="66" rx="2.2" ry="3.4" fill="#7a2e3d"/>
+    <circle cx="37" cy="52" r="3.4" fill="#3b2a14"/><circle cx="63" cy="52" r="3.4" fill="#3b2a14"/><circle cx="29" cy="63" r="5" fill="#ff6b81" opacity=".35"/><circle cx="71" cy="63" r="5" fill="#ff6b81" opacity=".35"/>
+    <path d="M24 36q26-26 52 0q-26-7-52 0z" fill="#f0cf5d" ${ST}/></svg>`,
+  turtle:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#dff3e3"/><ellipse cx="50" cy="96" rx="46" ry="14" fill="#a6d96a"/>
+    <path d="M20 72Q20 34 50 34t30 38z" fill="#7cc47a" ${ST}/><path d="M50 34v38M35 42l4 30M65 42l-4 30M25 58h50" fill="none" ${ST} stroke-width="1.8"/>
+    <rect x="18" y="72" width="64" height="9" rx="4.500" fill="#e3c98a" ${ST}/><rect x="26" y="80" width="12" height="9" rx="3" fill="#c9e08a" ${ST}/><rect x="62" y="80" width="12" height="9" rx="3" fill="#c9e08a" ${ST}/>
+    <circle cx="87" cy="62" r="10" fill="#c9e08a" ${ST}/><circle cx="90" cy="59" r="2.2" fill="#3b2a14"/><path d="M85 67q4 2 7 0" fill="none" ${ST} stroke-width="1.8"/></svg>`,
+  hood:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e6efd8"/><ellipse cx="50" cy="98" rx="46" ry="14" fill="#8fcb5a"/>
+    <path d="M50 10C20 20 14 60 22 88h56c8-28 2-68-28-78z" fill="#d9515b" ${ST}/>
+    <ellipse cx="50" cy="54" rx="18" ry="21" fill="#f6d2b0" ${ST}/>
+    <path d="M32 46Q50 28 68 46Q50 38 32 46z" fill="#d9515b" ${ST}/>
+    <circle cx="43" cy="56" r="2.800" fill="#3b2a14"/><circle cx="57" cy="56" r="2.800" fill="#3b2a14"/><circle cx="38" cy="64" r="4" fill="#ff6b81" opacity=".4"/><circle cx="62" cy="64" r="4" fill="#ff6b81" opacity=".4"/>
+    <path d="M45 67q5 4 10 0" fill="none" ${ST} stroke-width="1.8"/>
+    <path d="M40 88l10-8 10 8-10 5z" fill="#fff3d0" ${ST}/></svg>`,
+  duck:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#dcefff"/><path d="M0 70h100v30H0z" fill="#9ccbea"/><path d="M8 86q8-7 16 0t16 0 16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>
+    <ellipse cx="46" cy="68" rx="28" ry="19" fill="#e9e5d6" ${ST}/><path d="M26 66q18 16 38 0" fill="#d6d1bd" ${ST} stroke-width="1.800"/>
+    <circle cx="68" cy="42" r="15" fill="#e9e5d6" ${ST}/><path d="M80 44l14 4-14 5z" fill="#ff9f43" ${ST}/><circle cx="71" cy="39" r="2.600" fill="#3b2a14"/>
+    <path d="M62 28q4-10 10-6" fill="none" ${ST} stroke-width="1.800"/></svg>`
+};
+const BOOKS=[
+  {title:'三隻小豬',art:'pig',color:'#e98aa0',desc:'認識房子和材料',pages:PIG_PAGES},
+  {title:'龜兔賽跑',art:'turtle',color:'#5fb87f'},
+  {title:'小紅帽',art:'hood',color:'#d9515b'},
+  {title:'醜小鴨',art:'duck',color:'#d9a92e'}
+];
+function buildShelf(){
+  const sh=$('shelf');sh.innerHTML='';
+  BOOKS.forEach(b=>{
+    const d=document.createElement('div');d.className='book'+(b.pages?'':' soon');
+    d.style.backgroundColor=b.color;
+    d.style.backgroundImage=`var(--grain),linear-gradient(145deg,${b.color},color-mix(in srgb,${b.color} 62%,#000))`;
+    d.innerHTML=`<div class="win">${ART[b.art]}</div><h3>${b.title}</h3><small>${b.pages?b.pages.length+' 頁・'+b.desc:'即將推出'}</small>`;
+    if(b.pages){
+      const r=document.createElement('button');r.className='btn main';r.innerHTML='<svg class="ic"><use href="#i-book"/></svg>翻開來讀';r.disabled=!cvReady;r.onclick=()=>openBook(b);
+      const p=document.createElement('button');p.className='btn';p.innerHTML='<svg class="ic"><use href="#i-print"/></svg>列印卡片';p.disabled=!cvReady;p.onclick=()=>{PAGES=b.pages;openPrint()};
+      d.append(r,p);
+    }
+    sh.appendChild(d);
+  });
+}
+async function openBook(b){
+  markerLength=parseFloat($('size').value);
+  ac();   // 在使用者點擊時解鎖音效
+  if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  loadHands();   // 背景載入 MediaPipe，不擋住開書
+  await startCamera();
+  PAGES=b.pages;scanned.clear();inBook=true;$('start').style.display='none';goPage(0);
+}
+function toShelf(){inBook=false;if('speechSynthesis' in window)speechSynthesis.cancel();$('start').style.display='flex';$('left').classList.remove('shown')}
+$('shelfBtn').onclick=toShelf;
+
+/* ===== 立體魔法鏡：全螢幕鏡頭，立體場景站在卡片上，手指可以碰 ===== */
+let arStatTxt='',arStatCls='';
+function setStat(cls,txt){if(txt===arStatTxt&&cls===arStatCls)return;arStatTxt=txt;arStatCls=cls;const e=$('arStat');e.className=cls;e.lastElementChild.textContent=txt}
+let arR,arS,arC,arRoot,arScene=null,arOn=false,arLast=0,arSeen=0,arZ=.4,arLastVT=-1,arTipUntil=0,arTipTxt='',arHctx=null;
+const GRACE=1600,HOLD=12000;   // 沒有手時保留 GRACE；有手在畫面裡時最久保留 HOLD
+let arHandT=0;   // 手擋住卡片時，立體畫面保留多久（毫秒）
+function initAR(){
+  arR=new THREE.WebGLRenderer({canvas:$('arGl'),alpha:true,antialias:true});arR.setPixelRatio(Math.min(devicePixelRatio,2));arR.setClearColor(0,0);
+  arS=new THREE.Scene();arC=new THREE.PerspectiveCamera(45,16/9,.01,100);
+  arS.add(new THREE.AmbientLight(0xffffff,.9));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(1,3,2);arS.add(d);
+  arRoot=new THREE.Group();arRoot.visible=false;arS.add(arRoot);
+  arHctx=$('arHand').getContext('2d');
+  $('arGl').addEventListener('pointerdown',e=>{if(arScene&&arRoot.visible)tapPoke(e,$('arGl'),arC,arScene)});
+  addEventListener('resize',()=>{if(arOn)arLayout()});
+}
+function arLayout(){
+  const v=$('arVideo'),vw=v.videoWidth||16,vh=v.videoHeight||9,k=Math.max(innerWidth/vw,innerHeight/vh),W=vw*k,H=vh*k;
+  $('arStage').style.cssText=`position:absolute;width:${W}px;height:${H}px;left:${(innerWidth-W)/2}px;top:${(innerHeight-H)/2}px`;
+  arR.setSize(W,H,false);arC.fov=2*Math.atan(vh/(2*vw*1.2))*180/Math.PI;arC.aspect=vw/vh;arC.updateProjectionMatrix();
+  $('arHand').width=Math.round(W);$('arHand').height=Math.round(H);
+}
+function detectFull(gray){
+  const c=window.cv,corners=new c.MatVector(),ids=new c.Mat();
+  try{
+    if(detector&&typeof detector.detectMarkers==='function')detector.detectMarkers(gray,corners,ids);else c.detectMarkers(gray,dictionary,corners,ids);
+    const d=ids.data32S||[],out=[];
+    for(let i=0;i<d.length;i++){const cm=corners.get(i),a=cm.data32F,pts=[];for(let j=0;j<8;j+=2)pts.push({x:a[j],y:a[j+1]});out.push({id:d[i],pts});cm.delete()}
+    return out;
+  }finally{corners.delete();ids.delete()}
+}
+function pose(pts,w,h){
+  const c=window.cv,s=markerLength/2;
+  const obj=c.matFromArray(4,1,c.CV_32FC3,[-s,s,0,s,s,0,s,-s,0,-s,-s,0]);
+  const img=c.matFromArray(4,1,c.CV_32FC2,pts.flatMap(p=>[p.x,p.y]));
+  const fx=w*1.2,K=c.matFromArray(3,3,c.CV_64F,[fx,0,w/2,0,fx,h/2,0,0,1]);
+  const dist=c.Mat.zeros(4,1,c.CV_64F),rvec=new c.Mat(),tvec=new c.Mat(),R=new c.Mat();
+  c.solvePnP(obj,img,K,dist,rvec,tvec);c.Rodrigues(rvec,R);
+  const m=R.data64F,t=tvec.data64F;
+  const M=new THREE.Matrix4().set(m[0],m[1],m[2],t[0],-m[3],-m[4],-m[5],-t[1],-m[6],-m[7],-m[8],-t[2],0,0,0,1);
+  M.multiply(new THREE.Matrix4().makeRotationX(Math.PI/2));
+  M.scale(new THREE.Vector3(1,1,1).multiplyScalar(markerLength*.6));
+  arZ=t[2];
+  const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();M.decompose(p,q,sc);
+  if(!arRoot.visible){arRoot.position.copy(p);arRoot.quaternion.copy(q)}   // 剛出現：直接就位
+  else{arRoot.position.lerp(p,.55);arRoot.quaternion.slerp(q,.55)}          // 之後平滑，減少抖動
+  arRoot.scale.copy(sc);
+  [obj,img,K,dist,rvec,tvec,R].forEach(x=>x.delete());
+}
+function openAR(){
+  if(!$('video').srcObject){alert('需要開啟鏡頭，才能看立體喔。');return}
+  if(!arR)initAR();
+  loadHands();
+  const av=$('arVideo');av.srcObject=$('video').srcObject;av.play().catch(()=>{});
+  while(arRoot.children.length)arRoot.remove(arRoot.children[0]);
+  anims.clear();arRoot.add(buildArBase());
+  arScene=PAGES[page].scene();arRoot.add(arScene);arRoot.visible=false;arSeen=0;arHandT=0;arTipUntil=0;arLastVT=-1;
+  $('arHint').style.display='block';$('ar').classList.add('on');arOn=true;
+  arLayout();setTimeout(arLayout,300);requestAnimationFrame(arLoop);
+}
+/* 手勢：指尖 → 射線 → 碰到角色就觸發。回傳每隻手各指尖是否碰到 */
+const TIPS=[4,8,12,16,20],CONN=[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]];
+const JIT=[[0,0],[.04,0],[-.04,0],[0,.05],[0,-.05]];   // 指尖周圍多射幾條，比較好碰到
+function handleHands(res,v,now){
+  const dw=v.videoWidth,dh=v.videoHeight,cw=$('arHand').width,ch=$('arHand').height,ctx=arHctx;
+  ctx.clearRect(0,0,cw,ch);
+  const hands=(res&&res.landmarks)||[];
+  if(hands.length)arHandT=now;
+  setStat(hands.length?'on':'',hands.length?`偵測到 ${hands.length} 隻手`:'手指：沒看到手');
+  if(!hands.length)return;
+  arRoot.updateMatrixWorld(true);
+  for(const lm of hands){
+    // 用手掌大小粗估距離：太遠或太近（在鏡頭前亂揮）就不算碰到
+    const palm=Math.hypot((lm[0].x-lm[9].x)*dw,(lm[0].y-lm[9].y)*dh)||1;
+    const depth=dw*1.2*0.09/palm;
+    const near=depth>arZ*.4&&depth<arZ*1.9;
+    const touched={};
+    if(arRoot.visible&&near){
+      for(const ti of TIPS){
+        const tp=lm[ti],pts=ti===8?JIT:[JIT[0]];
+        for(const [jx,jy] of pts){
+          ray.setFromCamera(new THREE.Vector2(tp.x*2-1+jx,-(tp.y*2-1)+jy),arC);
+          const h=ray.intersectObject(arScene,true);
+          if(h.length){touched[ti]=true;poke(h[0],arC,$('arGl'),arRoot,now);break}
+        }
+      }
+    }
+    // 畫手：奶油色的線＋指尖小圓點
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(255,248,231,.75)';ctx.lineWidth=Math.max(4,cw*.006);
+    for(const ch_ of CONN){ctx.beginPath();ch_.forEach((i,j)=>{const x=lm[i].x*cw,y=lm[i].y*ch;j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+    for(const ti of TIPS){
+      const x=lm[ti].x*cw,y=lm[ti].y*ch,idx=ti===8,hit=touched[ti],r=(idx?cw*.014:cw*.009)*(hit?1.6:1);
+      ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle=hit?'#ffc533':idx?'#ff6b81':'rgba(255,248,231,.95)';ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle='#3b2a14';ctx.stroke();
+      if(idx){ctx.beginPath();ctx.arc(x,y,r+cw*.01,0,6.283);ctx.strokeStyle=hit?'#ffc533':'rgba(255,248,231,.8)';ctx.lineWidth=3;ctx.stroke()}
+    }
+  }
+}
+function tipText(now){
+  if(handState==='error')return '手指偵測載入失敗，也可以直接用手指點螢幕上的畫面';
+  if(handState!=='ready')return '小手魔法準備中…';
+  return now<arTipUntil?'伸出手指，碰碰看！':'';
+}
+function arLoop(now){
+  if(!arOn)return;
+  const v=$('arVideo');
+  // 1) 找魔法卡（約每 70ms 一次）
+  if(v.videoWidth&&now-arLast>70){
+    arLast=now;
+    const w=v.videoWidth,h=v.videoHeight,dw=Math.min(w,640),dh=Math.round(h*dw/w),k=w/dw;
+    work.width=dw;work.height=dh;work.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,dw,dh);
+    let src=null,gray=null;
+    try{
+      src=cv.imread(work);gray=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+      const m=detectFull(gray).find(m=>m.id===page);
+      if(m){
+        const first=!arSeen;pose(m.pts.map(p=>({x:p.x*k,y:p.y*k})),w,h);
+        arRoot.visible=true;arSeen=now;if(first)arTipUntil=now+9000;
+      }
+    }catch(e){console.warn(e)}
+    finally{if(gray)gray.delete();if(src)src.delete()}
+  }
+  // 手擋住卡片時，畫面先留一下，不要一碰就消失
+  if(arRoot.visible){const lost=now-arSeen,handNear=now-arHandT<GRACE;if(lost>(handNear?HOLD:GRACE))arRoot.visible=false}
+  $('arHint').style.display=arRoot.visible?'none':'block';
+  // 2) 找手指（每個新影格一次）
+  if(handLM&&v.readyState>=2&&v.currentTime!==arLastVT){
+    arLastVT=v.currentTime;
+    let res=null;try{res=handLM.detectForVideo(v,now)}catch(e){console.warn(e)}
+    handleHands(res,v,now);
+  }else if(!handLM&&arHctx){arHctx.clearRect(0,0,$('arHand').width,$('arHand').height)}
+  if(handState==='error')setStat('err','手指：載入失敗');else if(!handLM)setStat('load','手指：載入中');
+  const tt=arRoot.visible||arSeen?tipText(now):'',tip=$('arTip');
+  if(tt!==arTipTxt){arTipTxt=tt;tip.textContent=tt;tip.style.display=tt?'block':'none'}
+  // 3) 動畫與繪製
+  stepAnims(now);stepFx(now);
+  if(arScene)arScene.position.y=Math.abs(Math.sin(now/450))*.05;
+  arR.render(arS,arC);
+  requestAnimationFrame(arLoop);
+}
+$('to3d').onclick=openAR;
+$('arClose').onclick=()=>{arOn=false;$('ar').classList.remove('on');$('arTip').style.display='none';arTipTxt='';if(arHctx)arHctx.clearRect(0,0,$('arHand').width,$('arHand').height)};
+buildShelf();
+try{initThree()}catch(e){console.warn(e)}
+render();
+waitForOpenCV().then(()=>{$('go').textContent='選一本書，開始讀吧！';document.querySelectorAll('.book .btn').forEach(b=>b.disabled=false)})
+  .catch(e=>{$('go').textContent='載入失敗，點此重新整理';$('go').style.cursor='pointer';$('go').onclick=()=>location.reload();document.querySelector('#start p').textContent='原因：'+e.message;console.warn(e)});
+</script>
+</body>
+</html>
